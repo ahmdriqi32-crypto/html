@@ -1,0 +1,568 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Random Draw</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;800&display=swap" rel="stylesheet" />
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Outfit', sans-serif;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      background: linear-gradient(135deg, #bfe3ff, #d7f7e8, #ffe7d6, #e6e0ff);
+      background-size: 300% 300%;
+      animation: bgFloat 18s ease-in-out infinite;
+    }
+
+    @keyframes bgFloat {
+      0%   { background-position: 0% 50%; }
+      50%  { background-position: 100% 50%; }
+      100% { background-position: 0% 50%; }
+    }
+
+    .container {
+      width: 100%;
+      max-width: 460px;
+      background: rgba(255, 255, 255, 0.85);
+      backdrop-filter: blur(14px);
+      border-radius: 28px;
+      box-shadow: 0 20px 60px rgba(70, 90, 160, 0.18);
+      padding: 32px 28px;
+    }
+
+    h1 {
+      text-align: center;
+      font-size: 2rem;
+      font-weight: 800;
+      background: linear-gradient(90deg, #4f6ef7, #9b5cf6, #f0559a);
+      -webkit-background-clip: text;
+      background-clip: text;
+      -webkit-text-fill-color: transparent;
+      margin-bottom: 4px;
+    }
+
+    .subtitle {
+      text-align: center;
+      color: #7a869e;
+      font-size: 0.9rem;
+      margin-bottom: 24px;
+    }
+
+    .input-row {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 8px;
+    }
+
+    input[type="text"] {
+      flex: 1;
+      padding: 14px 16px;
+      border: 2px solid #e3e8f4;
+      border-radius: 14px;
+      font-family: inherit;
+      font-size: 1rem;
+      color: #33415c;
+      background: #fbfcff;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+
+    input[type="text"]:focus {
+      outline: none;
+      border-color: #4f6ef7;
+      box-shadow: 0 0 0 4px rgba(79, 110, 247, 0.12);
+    }
+
+    .btn {
+      border: none;
+      border-radius: 14px;
+      padding: 14px 18px;
+      font-family: inherit;
+      font-size: 1rem;
+      font-weight: 600;
+      cursor: pointer;
+      color: #fff;
+      transition: transform 0.2s, box-shadow 0.2s, opacity 0.2s;
+    }
+
+    .btn:hover {
+      transform: translateY(-2px) scale(1.02);
+    }
+
+    .btn:active {
+      transform: scale(0.97);
+    }
+
+    .btn-add {
+      background: linear-gradient(135deg, #4f6ef7, #7a5cf6);
+      box-shadow: 0 6px 16px rgba(79, 110, 247, 0.3);
+      flex-shrink: 0;
+    }
+
+    .btn-add:hover {
+      box-shadow: 0 10px 24px rgba(79, 110, 247, 0.42);
+    }
+
+    .btn-draw {
+      width: 100%;
+      margin-top: 20px;
+      background: linear-gradient(135deg, #22c3a6, #38b6ff);
+      box-shadow: 0 6px 16px rgba(34, 195, 166, 0.3);
+      font-size: 1.1rem;
+      padding: 16px;
+      animation: pulse 2.2s ease-in-out infinite;
+    }
+
+    .btn-draw:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+      animation: none;
+      transform: none;
+      box-shadow: none;
+    }
+
+    .btn-draw.spinning {
+      animation: none;
+      opacity: 0.8;
+    }
+
+    @keyframes pulse {
+      0%, 100% { box-shadow: 0 6px 16px rgba(34, 195, 166, 0.3); }
+      50%      { box-shadow: 0 6px 26px rgba(34, 195, 166, 0.55); }
+    }
+
+    .btn-reset {
+      width: 100%;
+      margin-top: 10px;
+      background: #ffffff;
+      color: #f0559a;
+      border: 2px solid #f5c6dc;
+    }
+
+    .btn-reset:hover {
+      background: #fdf0f6;
+      box-shadow: 0 6px 14px rgba(240, 85, 154, 0.15);
+    }
+
+    .error-msg {
+      color: #e23c6d;
+      font-size: 0.82rem;
+      margin: 0 4px 14px 4px;
+      min-height: 18px;
+      opacity: 0;
+      transition: opacity 0.25s;
+    }
+
+    .error-msg.show {
+      opacity: 1;
+    }
+
+    .list-section {
+      max-height: 240px;
+      overflow-y: auto;
+      border-radius: 14px;
+      background: #f6f8ff;
+      padding: 8px;
+    }
+
+    .list-section::-webkit-scrollbar {
+      width: 6px;
+    }
+
+    .list-section::-webkit-scrollbar-thumb {
+      background: #cdd6ea;
+      border-radius: 6px;
+    }
+
+    .participant {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: #fff;
+      border-radius: 10px;
+      padding: 10px 14px;
+      margin: 6px 0;
+      box-shadow: 0 2px 6px rgba(70, 90, 160, 0.08);
+      animation: slideIn 0.35s ease-out;
+    }
+
+    @keyframes slideIn {
+      from {
+        opacity: 0;
+        transform: translateX(-24px);
+      }
+      to {
+        opacity: 1;
+        transform: translateX(0);
+      }
+    }
+
+    .participant.removing {
+      animation: slideOut 0.3s ease-in forwards;
+    }
+
+    @keyframes slideOut {
+      to {
+        opacity: 0;
+        transform: translateX(30px);
+      }
+    }
+
+    .participant .avatar {
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #4f6ef7, #38b6ff);
+      color: #fff;
+      font-weight: 700;
+      font-size: 0.85rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-right: 10px;
+      flex-shrink: 0;
+    }
+
+    .participant .name {
+      flex: 1;
+      color: #33415c;
+      font-weight: 500;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .participant:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 6px 14px rgba(70, 90, 160, 0.15);
+    }
+
+    .delete-btn {
+      border: none;
+      background: transparent;
+      color: #b7c1d6;
+      font-size: 1.1rem;
+      cursor: pointer;
+      padding: 2px 6px;
+      border-radius: 8px;
+      transition: color 0.2s, background 0.2s;
+    }
+
+    .delete-btn:hover {
+      color: #e23c6d;
+      background: #ffe9f0;
+    }
+
+    .empty-state {
+      text-align: center;
+      color: #9aa7bd;
+      font-size: 0.9rem;
+      padding: 24px 0;
+    }
+
+    .draw-area {
+      margin-top: 20px;
+      text-align: center;
+      min-height: 150px;
+    }
+
+    .roll-display {
+      font-size: 1.6rem;
+      font-weight: 800;
+      color: #4f6ef7;
+      letter-spacing: 1px;
+      background: #f0f4ff;
+      border-radius: 16px;
+      padding: 18px;
+      border: 2px dashed #cdd9fb;
+    }
+
+    .winner-card {
+      display: none;
+      background: linear-gradient(135deg, #fff7e6, #fff0f6);
+      border: 2px solid #f5c66b;
+      border-radius: 18px;
+      padding: 24px 16px;
+      box-shadow: 0 10px 30px rgba(240, 170, 60, 0.25);
+      animation: winnerPop 0.6s cubic-bezier(0.22, 1.4, 0.36, 1) both;
+    }
+
+    @keyframes winnerPop {
+      0%   { opacity: 0; transform: scale(0.4); }
+      70%  { opacity: 1; transform: scale(1.08); }
+      100% { transform: scale(1); }
+    }
+
+    .winner-card .trophy {
+      font-size: 3rem;
+      display: block;
+      animation: bounce 1s ease-in-out infinite;
+    }
+
+    @keyframes bounce {
+      0%, 100% { transform: translateY(0); }
+      50%      { transform: translateY(-8px); }
+    }
+
+    .winner-card .congrats {
+      font-size: 0.95rem;
+      color: #c88b1f;
+      font-weight: 600;
+      margin-top: 6px;
+    }
+
+    .winner-card .winner-name {
+      font-size: 1.9rem;
+      font-weight: 800;
+      color: #b4541b;
+      margin-top: 4px;
+      text-shadow: 0 2px 0 rgba(255, 255, 255, 0.8);
+    }
+
+    .confetti-canvas {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 99;
+    }
+
+    footer {
+      text-align: center;
+      margin-top: 18px;
+      color: #9aa7bd;
+      font-size: 0.8rem;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>🎉 Random Draw</h1>
+    <p class="subtitle">Pilih satu pemenang secara adil & acak</p>
+
+    <div class="input-row">
+      <input type="text" id="nameInput" placeholder="Masukkan nama peserta..." maxlength="40" />
+      <button class="btn btn-add" id="addBtn">✨ Tambah</button>
+    </div>
+    <p class="error-msg" id="errorMsg"></p>
+
+    <div class="list-section" id="listSection">
+      <div class="empty-state" id="emptyState">Belum ada peserta...</div>
+    </div>
+
+    <div class="draw-area">
+      <div class="roll-display" id="rollDisplay">—</div>
+      <div class="winner-card" id="winnerCard">
+        <span class="trophy">🏆</span>
+        <div class="congrats">🎊 Selamat! Pemenang Undian 🎊</div>
+        <div class="winner-name" id="winnerName"></div>
+      </div>
+    </div>
+
+    <button class="btn btn-draw" id="drawBtn" disabled>🎰 Mulai Undian</button>
+    <button class="btn btn-reset" id="resetBtn">🗑️ Reset Data</button>
+
+    <footer>Random Draw © 2026</footer>
+  </div>
+
+  <canvas class="confetti-canvas" id="confettiCanvas"></canvas>
+
+  <script>
+    const participants = [];
+    const nameInput = document.getElementById('nameInput');
+    const addBtn = document.getElementById('addBtn');
+    const errorMsg = document.getElementById('errorMsg');
+    const listSection = document.getElementById('listSection');
+    const emptyState = document.getElementById('emptyState');
+    const rollDisplay = document.getElementById('rollDisplay');
+    const winnerCard = document.getElementById('winnerCard');
+    const winnerName = document.getElementById('winnerName');
+    const drawBtn = document.getElementById('drawBtn');
+    const resetBtn = document.getElementById('resetBtn');
+    const confettiCanvas = document.getElementById('confettiCanvas');
+
+    let isSpinning = false;
+
+    function showError(text) {
+      errorMsg.textContent = text;
+      errorMsg.classList.add('show');
+      clearTimeout(showError._t);
+      showError._t = setTimeout(() => errorMsg.classList.remove('show'), 2500);
+    }
+
+    function renderList() {
+      emptyState.style.display = participants.length === 0 ? 'block' : 'none';
+      listSection.querySelectorAll('.participant:not(.removing)').forEach(li => li.remove());
+      participants.forEach((name, idx) => {
+        const li = document.createElement('div');
+        li.className = 'participant';
+        li.style.animationDelay = (idx * 0.04) + 's';
+        li.innerHTML = `
+          <span class="avatar">${name.charAt(0).toUpperCase()}</span>
+          <span class="name">${escapeHtml(name)}</span>
+          <button class="delete-btn" title="Hapus ${escapeHtml(name)}">✕</button>`;
+        li.querySelector('.delete-btn').addEventListener('click', () => removeParticipant(idx, li));
+        listSection.appendChild(li);
+      });
+      drawBtn.disabled = participants.length < 2 || isSpinning;
+    }
+
+    function escapeHtml(str) {
+      return str.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+    }
+
+    function addParticipant() {
+      if (isSpinning) return;
+      const name = nameInput.value.trim();
+      if (!name) {
+        showError('Nama tidak boleh kosong!');
+        return;
+      }
+      if (participants.some(p => p.toLowerCase() === name.toLowerCase())) {
+        showError('Nama sudah ada di daftar!');
+        return;
+      }
+      participants.push(name);
+      nameInput.value = '';
+      nameInput.focus();
+      renderList();
+    }
+
+    function removeParticipant(idx, li) {
+      li.classList.add('removing');
+      li.addEventListener('animationend', () => {
+        participants.splice(idx, 1);
+        renderList();
+      }, { once: true });
+    }
+
+    function startDraw() {
+      if (isSpinning || participants.length < 2) {
+        showError('Minimal 2 peserta untuk mengundi');
+        return;
+      }
+      isSpinning = true;
+      drawBtn.disabled = true;
+      drawBtn.classList.add('spinning');
+      winnerCard.style.display = 'none';
+      winnerCard.classList.remove('animating');
+
+      const total = 32;
+      const finalIdx = Math.floor(Math.random() * participants.length);
+      const roll = rollDisplay;
+
+      roll.style.display = 'block';
+      roll.classList.add('rolling');
+
+      let i = 0;
+      const interval = setInterval(() => {
+        roll.textContent = participants[Math.floor(Math.random() * participants.length)];
+        i++;
+        if (i >= total) {
+          clearInterval(interval);
+          roll.textContent = participants[finalIdx];
+          setTimeout(() => {
+            roll.style.display = 'none';
+            winnerName.textContent = participants[finalIdx];
+            winnerCard.style.display = 'block';
+            fireConfetti();
+            isSpinning = false;
+            drawBtn.disabled = participants.length < 2;
+            drawBtn.classList.remove('spinning');
+          }, 500);
+        }
+      }, 60);
+    }
+
+    function resetData() {
+      if (isSpinning) return;
+      const items = [...listSection.querySelectorAll('.participant')];
+      items.forEach((li, i) => {
+        setTimeout(() => {
+          li.classList.add('removing');
+          li.addEventListener('animationend', () => li.remove(), { once: true });
+        }, i * 80);
+      });
+      setTimeout(() => {
+        participants.length = 0;
+        winnerCard.style.display = 'none';
+        rollDisplay.style.display = 'block';
+        rollDisplay.textContent = '—';
+        renderList();
+      }, items.length * 80 + 320);
+    }
+
+    addBtn.addEventListener('click', addParticipant);
+    nameInput.addEventListener('keydown', e => {
+      if (e.key === 'Enter') addParticipant();
+    });
+    drawBtn.addEventListener('click', startDraw);
+    resetBtn.addEventListener('click', resetData);
+
+    renderList();
+
+    const ctx = confettiCanvas.getContext('2d');
+    let confettiPieces = [];
+    let confettiRAF = null;
+
+    function resizeCanvas() {
+      confettiCanvas.width = window.innerWidth;
+      confettiCanvas.height = window.innerHeight;
+    }
+    window.addEventListener('resize', resizeCanvas);
+    resizeCanvas();
+
+    function fireConfetti() {
+      const colors = ['#4f6ef7', '#7a5cf6', '#22c3a6', '#38b6ff', '#f0559a', '#f5c66b'];
+      for (let i = 0; i < 140; i++) {
+        confettiPieces.push({
+          x: Math.random() * confettiCanvas.width,
+          y: -20 - Math.random() * confettiCanvas.height * 0.4,
+          w: 6 + Math.random() * 6,
+          h: 8 + Math.random() * 8,
+          color: colors[Math.floor(Math.random() * colors.length)],
+          rot: Math.random() * Math.PI * 2,
+          vr: (Math.random() - 0.5) * 0.25,
+          vy: 2 + Math.random() * 3,
+          vx: (Math.random() - 0.5) * 2,
+        });
+      }
+      if (!confettiRAF) loopConfetti();
+    }
+
+    function loopConfetti() {
+      ctx.clearRect(0, 0, confettiCanvas.width, confettiCanvas.height);
+      confettiPieces.forEach(p => {
+        p.x += p.vx;
+        p.y += p.vy;
+        p.rot += p.vr;
+        p.vx *= 0.99;
+        ctx.save();
+        ctx.translate(p.x, p.y);
+        ctx.rotate(p.rot);
+        ctx.fillStyle = p.color;
+        ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
+        ctx.restore();
+      });
+      confettiPieces = confettiPieces.filter(p => p.y < confettiCanvas.height + 40);
+      if (confettiPieces.length === 0) {
+        cancelAnimationFrame(confettiRAF);
+        confettiRAF = null;
+        ctx.clearRect(0, 0, confettiCanvas.width, confettiCanvas.height);
+        return;
+      }
+      confettiRAF = requestAnimationFrame(loopConfetti);
+    }
+  </script>
+</body>
+</html>
